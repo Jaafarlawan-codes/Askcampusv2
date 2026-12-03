@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "AskCampus",
   "short_name": "AskCampus",
   "description": "University student app for academic Q&A, campus study groups, AI study copilot, and local-currency textbook marketplace.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#020617",
