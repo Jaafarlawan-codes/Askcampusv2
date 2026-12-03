@@ -15,7 +15,6 @@ import {
   getFirestore, 
   initializeFirestore,
   persistentLocalCache,
-  persistentMultipleTabManager,
   memoryLocalCache,
   doc, 
   getDoc, 
@@ -96,17 +95,15 @@ googleProvider.setCustomParameters({
   prompt: 'select_account'
 });
 
-// Initialize Firestore with auto-detected long polling (prevents 10s WebChannel hangs in iframes & campus/mobile networks)
+// Initialize Firestore with forced long polling (eliminates 10s WebChannel timeouts in iframes & campus/mobile proxies)
 function createFirestoreInstance(): Firestore {
   const dbId = firebaseConfig.firestoreDatabaseId || undefined;
   try {
     return initializeFirestore(
       app,
       {
-        experimentalAutoDetectLongPolling: true,
-        localCache: persistentLocalCache({
-          tabManager: persistentMultipleTabManager(),
-        }),
+        experimentalForceLongPolling: true,
+        localCache: persistentLocalCache(),
       },
       dbId
     );
@@ -115,7 +112,7 @@ function createFirestoreInstance(): Firestore {
       return initializeFirestore(
         app,
         {
-          experimentalAutoDetectLongPolling: true,
+          experimentalForceLongPolling: true,
           localCache: memoryLocalCache(),
         },
         dbId
