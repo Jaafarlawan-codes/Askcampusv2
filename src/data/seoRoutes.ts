@@ -370,15 +370,14 @@ export function resolveRouteFromPath(pathname: string): ParsedAppRoute {
       return {
         tab: 'questions',
         questionCategory: match.id,
-        seoTitle: match.title,
+        seoTitle: 'Academic Q&A Forum – All Subjects | AskCampus',
         seoDescription: match.description,
-        canonicalPath: match.path,
+        canonicalPath: '/qa',
         activeLabel: `${match.label} Q&A`,
         categoryInfo: match,
         breadcrumbs: [
           { name: 'AskCampus', path: '/' },
           { name: 'Academic Q&A', path: '/qa' },
-          { name: match.label, path: match.path },
         ],
       };
     }
@@ -406,15 +405,14 @@ export function resolveRouteFromPath(pathname: string): ParsedAppRoute {
       return {
         tab: 'marketplace',
         marketCategory: match.id,
-        seoTitle: match.title,
+        seoTitle: 'Campus Marketplace – Textbooks, Tech & Gear | AskCampus',
         seoDescription: match.description,
-        canonicalPath: match.path,
+        canonicalPath: '/marketplace',
         activeLabel: `${match.label} Marketplace`,
         categoryInfo: match,
         breadcrumbs: [
           { name: 'AskCampus', path: '/' },
           { name: 'Campus Marketplace', path: '/marketplace' },
-          { name: match.label, path: match.path },
         ],
       };
     }
@@ -459,23 +457,11 @@ export function resolveRouteFromPath(pathname: string): ParsedAppRoute {
 
 export function buildPathForState(
   tab: 'questions' | 'marketplace' | 'studygroups' | 'copilot' | 'saved' | 'profile',
-  questionCategory: string,
-  marketCategory: string
+  _questionCategory: string,
+  _marketCategory: string
 ): ParsedAppRoute {
-  if (tab === 'questions') {
-    if (questionCategory && questionCategory !== 'All Subjects') {
-      const match = QA_CATEGORY_ROUTES.find((c) => c.id === questionCategory);
-      if (match) return resolveRouteFromPath(match.path);
-    }
-    return resolveRouteFromPath('/qa');
-  }
-  if (tab === 'marketplace') {
-    if (marketCategory && marketCategory !== 'all') {
-      const match = MARKETPLACE_CATEGORY_ROUTES.find((c) => c.id === marketCategory);
-      if (match) return resolveRouteFromPath(match.path);
-    }
-    return resolveRouteFromPath('/marketplace');
-  }
+  if (tab === 'questions') return resolveRouteFromPath('/qa');
+  if (tab === 'marketplace') return resolveRouteFromPath('/marketplace');
   if (tab === 'studygroups') return resolveRouteFromPath('/study-groups');
   if (tab === 'copilot') return resolveRouteFromPath('/ai-copilot');
   return resolveRouteFromPath('/');

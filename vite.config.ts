@@ -7,7 +7,6 @@ import {
   QA_CATEGORY_ROUTES,
   MARKETPLACE_CATEGORY_ROUTES,
   SITE_ORIGIN,
-  type CategorySeoInfo,
   type BreadcrumbItem,
 } from './src/data/seoRoutes';
 
@@ -26,7 +25,6 @@ interface StaticRouteSpec {
   heading: string;
   overview: string;
   breadcrumbs: BreadcrumbItem[];
-  categoryInfo?: CategorySeoInfo;
 }
 
 function buildBreadcrumbJsonLd(breadcrumbs: BreadcrumbItem[], pageUrl: string, title: string, description: string): string {
@@ -59,15 +57,12 @@ function buildBreadcrumbJsonLd(breadcrumbs: BreadcrumbItem[], pageUrl: string, t
 
 function buildStaticDirectoryHtml(route: StaticRouteSpec): string {
   const activePath = route.path;
-  const isHome = activePath === '/';
-  const isQa = activePath === '/qa' || activePath.startsWith('/qa/');
-  const isMarket = activePath === '/marketplace' || activePath.startsWith('/marketplace/');
 
-  const qaLinks = QA_CATEGORY_ROUTES.map(
-    (c) => `<li><a href="${c.path}">${escapeHtml(c.label)} Q&amp;A</a> — ${escapeHtml(c.subtitle)}</li>`
+  const qaSummaries = QA_CATEGORY_ROUTES.map(
+    (c) => `<li><strong>${escapeHtml(c.label)}</strong> — ${escapeHtml(c.subtitle)}</li>`
   ).join('');
-  const marketLinks = MARKETPLACE_CATEGORY_ROUTES.map(
-    (c) => `<li><a href="${c.path}">${escapeHtml(c.label)}</a> — ${escapeHtml(c.subtitle)}</li>`
+  const marketSummaries = MARKETPLACE_CATEGORY_ROUTES.map(
+    (c) => `<li><strong>${escapeHtml(c.label)}</strong> — ${escapeHtml(c.subtitle)}</li>`
   ).join('');
 
   const breadcrumbNav =
@@ -83,63 +78,42 @@ function buildStaticDirectoryHtml(route: StaticRouteSpec): string {
 
   let bodySpecificHtml = '';
 
-  if (route.categoryInfo) {
-    const info = route.categoryInfo;
-    const highlightsHtml = info.highlights
-      .map((h) => `<li><strong>${escapeHtml(h.title)}:</strong> ${escapeHtml(h.detail)}</li>`)
-      .join('');
-    const promptsHtml = info.samplePrompts.map((p) => `<li>${escapeHtml(p)}</li>`).join('');
-    const relatedSection = isQa
-      ? `<section style="margin-top:28px;"><h2>More Academic Q&amp;A Subjects</h2><ul>${qaLinks}</ul></section>`
-      : `<section style="margin-top:28px;"><h2>More Campus Marketplace Categories</h2><ul>${marketLinks}</ul></section>`;
-
+  if (activePath === '/qa') {
     bodySpecificHtml = `
       <section style="margin-top:24px;">
-        <h2>${isQa ? `Core ${escapeHtml(info.label)} Topics` : `${escapeHtml(info.label)} Highlights`}</h2>
-        <ul>${highlightsHtml}</ul>
-      </section>
-      <section style="margin-top:24px;">
-        <h2>${isQa ? `Common ${escapeHtml(info.label)} Questions` : `${escapeHtml(info.label)} Buying &amp; Selling Checklist`}</h2>
-        <ul>${promptsHtml}</ul>
-      </section>
-      ${relatedSection}
-    `;
-  } else if (activePath === '/qa') {
-    bodySpecificHtml = `
-      <section style="margin-top:24px;">
-        <h2>Course-Tagged Academic Q&amp;A Across Every Discipline</h2>
-        <p>Post homework problems tagged with your university course code, get clear step-by-step peer and TA answers, and practice with the AI Study Copilot.</p>
-        <h2>Browse Academic Subjects</h2>
-        <ul>${qaLinks}</ul>
+        <h2>Course-Tagged Academic Q&amp;A Across 8 University Subjects</h2>
+        <p>Post homework problems tagged with your course code, receive step-by-step peer and TA solutions, mark accepted answers, and practice with the AI Study Copilot.</p>
+        <ul>${qaSummaries}</ul>
       </section>
     `;
   } else if (activePath === '/marketplace') {
     bodySpecificHtml = `
       <section style="margin-top:24px;">
         <h2>Verified Campus Marketplace &amp; Most Recommended Sellers</h2>
-        <p>Exchange textbooks, graphing calculators, lab coats, and dorm supplies directly in your local currency with zero commission. Every seller has a live Reputation Rate (0–100%) and 1–5 star buyer ratings.</p>
-        <h2>Browse Marketplace Categories</h2>
-        <ul>${marketLinks}</ul>
+        <p>Exchange textbooks, graphing calculators, lab coats, and dorm supplies directly in your local currency with zero platform commission. Buyers rate sellers 1–5 stars so top Reputation Rate peers rank first.</p>
+        <ul>${marketSummaries}</ul>
       </section>
     `;
   } else if (activePath === '/study-groups') {
     bodySpecificHtml = `
       <section style="margin-top:24px;">
         <h2>Campus Study Groups &amp; Library Exam Prep</h2>
-        <p>Create or join course-matched study groups at your school for weekly problem sets, lab prep, and midterm reviews in campus libraries or online.</p>
-        <h2>Subjects Hosting Active Study Groups</h2>
-        <ul>${qaLinks}</ul>
+        <p>Organize and join course-matched study groups at your school for weekly problem sets, lab prep, and midterm reviews in campus libraries or online.</p>
+        <ul>
+          <li>Matched strictly to classmates at your university</li>
+          <li>In-person library room bookings or remote online sessions</li>
+          <li>Seat caps and course-code filtering for focused exam prep</li>
+        </ul>
       </section>
     `;
   } else if (activePath === '/ai-copilot') {
     bodySpecificHtml = `
       <section style="margin-top:24px;">
         <h2>AI Study Copilot &amp; Fair Textbook Price Advisor</h2>
-        <p>Generate structured concept breakdowns, practice questions, and local-currency textbook and calculator resale price appraisals tailored for university students.</p>
+        <p>Generate structured concept breakdowns, practice quizzes, and local-currency textbook and calculator resale price appraisals tailored for university students.</p>
         <ul>
-          <li><a href="/qa">Explore Course Q&amp;A Subjects</a></li>
-          <li><a href="/marketplace">Compare Local Campus Marketplace Listings</a></li>
-          <li><a href="/study-groups">Join Live Campus Study Groups</a></li>
+          <li>Step-by-step academic hints for STEM, business, and humanities coursework</li>
+          <li>Fair campus resale range estimation in your local school currency</li>
         </ul>
       </section>
     `;
@@ -150,12 +124,13 @@ function buildStaticDirectoryHtml(route: StaticRouteSpec): string {
         <p>AskCampus connects verified students at the same school for course-tagged Q&amp;A, campus study groups, AI study guidance, and a reputation-ranked local-currency marketplace.</p>
       </section>
       <section style="margin-top:28px;">
-        <h2>Academic Q&amp;A Subjects</h2>
-        <ul>${qaLinks}</ul>
-      </section>
-      <section style="margin-top:24px;">
-        <h2>Campus Marketplace Categories &amp; Trusted Student Sellers</h2>
-        <ul>${marketLinks}</ul>
+        <h2>Explore AskCampus</h2>
+        <ul>
+          <li><a href="/qa">Academic Q&amp;A Forum</a> — 8 core disciplines from Computer Science to Campus Life</li>
+          <li><a href="/marketplace">Campus Marketplace</a> — Textbooks, calculators, lab gear &amp; dorm items in local currency</li>
+          <li><a href="/study-groups">Study Groups</a> — Library and virtual exam prep cohorts at your school</li>
+          <li><a href="/ai-copilot">AI Study Copilot</a> — Concept breakdowns and fair textbook price advisor</li>
+        </ul>
       </section>
       <section style="margin-top:24px;">
         <h2>Frequently Asked Questions</h2>
@@ -183,7 +158,6 @@ function buildStaticDirectoryHtml(route: StaticRouteSpec): string {
     <p>${escapeHtml(route.overview)}</p>
     ${bodySpecificHtml}
   </article>
-  ${isHome || isMarket ? '' : `<p style="margin-top:28px;font-size:13px;"><a href="/marketplace">Browse Campus Marketplace</a> &middot; <a href="/">AskCampus Home</a></p>`}
 </main>`;
 }
 
@@ -260,32 +234,6 @@ function seoStaticRoutesPlugin(): Plugin {
             { name: 'AI Study Copilot', path: '/ai-copilot' },
           ],
         },
-        ...QA_CATEGORY_ROUTES.map((c) => ({
-          path: c.path,
-          title: c.title,
-          description: c.description,
-          heading: `${c.label} Q&A on AskCampus`,
-          overview: c.overview,
-          categoryInfo: c,
-          breadcrumbs: [
-            { name: 'AskCampus', path: '/' },
-            { name: 'Academic Q&A', path: '/qa' },
-            { name: c.label, path: c.path },
-          ],
-        })),
-        ...MARKETPLACE_CATEGORY_ROUTES.map((c) => ({
-          path: c.path,
-          title: c.title,
-          description: c.description,
-          heading: `${c.label} – Campus Marketplace | AskCampus`,
-          overview: c.overview,
-          categoryInfo: c,
-          breadcrumbs: [
-            { name: 'AskCampus', path: '/' },
-            { name: 'Campus Marketplace', path: '/marketplace' },
-            { name: c.label, path: c.path },
-          ],
-        })),
       ];
 
       for (const route of allRoutes) {

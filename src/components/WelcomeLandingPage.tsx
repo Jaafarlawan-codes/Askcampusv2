@@ -397,11 +397,11 @@ export const WelcomeLandingPage: React.FC<WelcomeLandingPageProps> = ({
 
               <div className={`grid grid-cols-1 ${isHome ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'} gap-2.5`}>
                 {QA_CATEGORY_ROUTES.map((cat) => {
-                  const isActive = canonicalPath === cat.path;
+                  const isActive = categoryInfo?.slug === cat.slug;
                   return (
                     <a
                       key={cat.slug}
-                      href={cat.path}
+                      href="/qa"
                       onClick={(e) => handleLinkClick(e, cat.path)}
                       className={`p-3 rounded-xl border transition-colors block ${
                         isActive
@@ -444,11 +444,11 @@ export const WelcomeLandingPage: React.FC<WelcomeLandingPageProps> = ({
 
                 <div className={`grid grid-cols-1 ${isHome ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-2.5`}>
                   {MARKETPLACE_CATEGORY_ROUTES.map((cat) => {
-                    const isActive = canonicalPath === cat.path;
+                    const isActive = categoryInfo?.slug === cat.slug;
                     return (
                       <a
                         key={cat.slug}
-                        href={cat.path}
+                        href="/marketplace"
                         onClick={(e) => handleLinkClick(e, cat.path)}
                         className={`p-3 rounded-xl border transition-colors block ${
                           isActive
